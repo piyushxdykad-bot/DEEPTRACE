@@ -1,0 +1,49 @@
+{
+ "test_videos": 593,
+ "test_real_videos": 288,
+ "test_fake_videos": 305,
+ "video_accuracy": 90.4,
+ "real_correct": 96.2,
+ "fake_caught": 84.9,
+ "frame_accuracy": 88.5,
+ "per_generator_caught": {
+  "COG": 66.7,
+  "DynamicCrafter": 100.0,
+  "Latte": 52.0,
+  "OpenSora": 81.0,
+  "Pika": 88.0,
+  "SEINE": 100.0,
+  "ST2V": 86.7,
+  "SVD": 96.6,
+  "VideoCrafter": 100.0,
+  "ZeroScope": 71.9
+ },
+ "veo3_videos": 314,
+ "veo3_caught": 64.0,
+ "sora2_videos": 302,
+ "sora2_caught": 57.6,
+ "veo3_flagged70": 41.1,
+ "sora2_flagged70": 29.8,
+ "zones": {
+  "real": [
+   84.4,
+   15.3,
+   0.3
+  ],
+  "fake_genvideo": [
+   6.2,
+   20.0,
+   73.8
+  ],
+  "veo3": [
+   14.3,
+   44.6,
+   41.1
+  ],
+  "sora2": [
+   20.5,
+   49.7,
+   29.8
+  ]
+ }
+}

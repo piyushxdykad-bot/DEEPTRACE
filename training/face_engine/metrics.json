@@ -1,0 +1,99 @@
+{
+ "modelA": {
+  "test_real_correct": 90.7,
+  "test_fake_caught": 87.7,
+  "test_accuracy": 89.2,
+  "test_unsure_rate": 9.4,
+  "x_real_correct": 91.9,
+  "x_sdxl_caught": 7.8,
+  "x_accuracy": 49.9,
+  "confusion_test": [
+   [
+    907,
+    93
+   ],
+   [
+    123,
+    877
+   ]
+  ]
+ },
+ "modelB": {
+  "test_real_correct": 71.0,
+  "test_fake_caught": 96.1,
+  "test_accuracy": 83.5,
+  "test_unsure_rate": 15.0,
+  "x_real_correct": 71.4,
+  "x_sdxl_caught": 100.0,
+  "x_accuracy": 85.7,
+  "confusion_test": [
+   [
+    710,
+    290
+   ],
+   [
+    39,
+    961
+   ]
+  ],
+  "stress": {
+   "Normal": 83.5,
+   "WhatsApp-style compression (JPEG 40)": 79.1,
+   "Blurry": 50.3,
+   "Dark": 79.0,
+   "Low resolution (64 px)": 50.0,
+   "Face off-centre": 85.0,
+   "Screenshot of screen (resized + compressed)": 75.0
+  }
+ },
+ "modelC": {
+  "test_real_correct": 85.4,
+  "test_fake_caught": 94.2,
+  "test_accuracy": 89.8,
+  "test_unsure_rate": 10.2,
+  "x_real_correct": 85.9,
+  "x_sdxl_caught": 98.4,
+  "x_accuracy": 92.2,
+  "confusion_test": [
+   [
+    854,
+    146
+   ],
+   [
+    58,
+    942
+   ]
+  ],
+  "stress": {
+   "Normal": 89.8,
+   "WhatsApp-style compression (JPEG 40)": 87.5,
+   "Blurry": 80.8,
+   "Dark": 86.5,
+   "Low resolution (64 px)": 72.7,
+   "Face off-centre": 90.7,
+   "Screenshot of screen (resized + compressed)": 88.2
+  },
+  "zones": {
+   "test_real": [
+    78.4,
+    13.1,
+    8.5
+   ],
+   "test_stylegan": [
+    3.1,
+    7.3,
+    89.6
+   ],
+   "x_real": [
+    77.2,
+    13.8,
+    9.0
+   ],
+   "x_sdxl": [
+    0.7,
+    1.7,
+    97.6
+   ]
+  }
+ }
+}

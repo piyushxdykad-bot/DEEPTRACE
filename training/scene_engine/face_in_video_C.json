@@ -1,0 +1,26 @@
+{
+ "real_genvideo": {
+  "frames": 288,
+  "with_face": 72,
+  "flagged_70": 50.0,
+  "unsure": 25.0
+ },
+ "real_hd": {
+  "frames": 169,
+  "with_face": 66,
+  "flagged_70": 28.8,
+  "unsure": 25.8
+ },
+ "veo3": {
+  "frames": 157,
+  "with_face": 8,
+  "flagged_70": 50.0,
+  "unsure": 25.0
+ },
+ "sora2": {
+  "frames": 151,
+  "with_face": 3,
+  "flagged_70": 66.7,
+  "unsure": 0.0
+ }
+}
