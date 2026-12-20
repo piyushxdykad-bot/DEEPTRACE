@@ -1,11 +1,12 @@
 // Offline support: keeps the app, both AI engines and the face detector on the device after the first visit.
-const CACHE = "deeptrace-v2";
+const CACHE = "deeptrace-v3";
 const CORE = [
  "./",
  "index.html",
  "manifest.json",
  "icon.svg",
  "lib/face-api.js",
+ "lib/archivo.woff2",
  "samples/samples.json",
  "model/metrics.json",
  "model/detector/tiny_face_detector_model-weights_manifest.json",

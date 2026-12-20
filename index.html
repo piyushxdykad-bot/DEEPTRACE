@@ -5,228 +5,321 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DeepTrace – AI Deepfake &amp; AI Video Detector</title>
 <meta name="description" content="Check whether a photo, video or live camera feed shows AI-generated faces or AI-generated video. Runs entirely on your device.">
-<meta name="theme-color" content="#06080f">
+<meta name="theme-color" content="#eceef1">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
+<link rel="preload" href="lib/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Archivo";src:url(lib/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{
-  --bg:#06080f; --bg2:#0c1120; --card:rgba(255,255,255,.04); --card2:rgba(255,255,255,.07); --line:rgba(255,255,255,.09);
-  --ink:#eef1fb; --muted:#9aa3bd; --dim:#69718c;
-  --a1:#7c5cff; --a2:#22d3ee; --real:#22c55e; --fake:#f43f5e; --unsure:#f59e0b; --r:22px;
+  --paper:#eceef1; --sheet:#ffffff; --ink:#101418; --graphite:#59616d; --faint:#8b929c; --rule:#cfd4db; --rule2:#e3e6ea;
+  --marker:#ffcc00; --lightbox:#191d23;
+  --real:#14804a; --fake:#cc2338; --unsure:#a35f00;
+  --wide:125%; --narrow:78%;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif;line-height:1.5;min-height:100vh;
-  background:radial-gradient(1000px 560px at 88% -12%,rgba(124,92,255,.24),transparent 60%),
-             radial-gradient(760px 520px at -12% 18%,rgba(34,211,238,.14),transparent 60%),var(--bg)}
-a{color:var(--a2)}
-.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:.2px}
-.logo img{width:34px;height:34px}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{font-size:.74rem;color:var(--muted);border:1px solid var(--line);padding:6px 12px;border-radius:99px;background:var(--card)}
-.hero{padding:30px 0 6px;text-align:center}
-.hero h1{font-size:clamp(2.2rem,5.6vw,3.9rem);line-height:1.04;margin:0 0 14px;letter-spacing:-1.4px}
-.grad{background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--muted);max-width:660px;margin:0 auto;font-size:1.06rem}
-.tabs{display:inline-flex;gap:6px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:26px auto 0}
-.tab{font:inherit;font-weight:700;color:var(--muted);background:none;border:0;padding:10px 18px;border-radius:12px;cursor:pointer}
-.tab.on{background:linear-gradient(90deg,rgba(124,92,255,.35),rgba(34,211,238,.25));color:var(--ink)}
-.center{text-align:center}
-.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;margin:22px 0 30px}
-@media (max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(14px)}
-.card h2{margin:0 0 4px;font-size:1.05rem}
-.sub{color:var(--muted);font-size:.86rem;margin:0 0 14px}
-.stage{position:relative;border-radius:16px;overflow:hidden;background:#04060c;border:1px dashed rgba(255,255,255,.16);
-  aspect-ratio:16/11;display:grid;place-items:center;user-select:none;touch-action:none}
-.stage.has{border-style:solid;border-color:var(--line)}
-.stage.drag{border-color:var(--a2);background:rgba(34,211,238,.06)}
-.empty{text-align:center;color:var(--muted);padding:24px}
-.empty .ic{width:60px;height:60px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;
-  background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,211,238,.22));font-size:1.6rem}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:"Archivo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.55;min-height:100vh;
+  font-feature-settings:"tnum" 1;font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--marker);outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+@media (max-width:640px){.wrap{padding:0 16px}}
+
+/* masthead */
+.mast{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 16px;border-bottom:1px solid var(--ink)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:var(--wide);font-size:1.1rem;letter-spacing:-.01em;text-decoration:none}
+.logo svg{width:26px;height:26px;display:block}
+.mast p{margin:0;font-size:.86rem;color:var(--graphite);font-stretch:var(--narrow)}
+.mast p b{color:var(--ink);font-weight:600}
+@media (max-width:640px){.mast p{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;align-items:end;padding:44px 0 30px}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:20px;padding-top:28px}}
+.hero h1{margin:0;font-weight:850;font-stretch:var(--wide);font-size:clamp(2.9rem,7.6vw,6.2rem);line-height:.9;letter-spacing:-.035em}
+.hero h1 span{display:block}
+.hero h1 .q{position:relative;display:inline-block}
+.hero h1 .q::after{content:"";position:absolute;left:-.04em;right:-.06em;bottom:.06em;height:.2em;background:var(--marker);z-index:-1}
+.hero h1{position:relative;z-index:0}
+.lede{max-width:42ch;font-size:1.08rem;line-height:1.5;color:var(--graphite);margin:0 0 20px}
+.lede b{color:var(--ink);font-weight:600}
+.tabs{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--sheet)}
+.tab{font:inherit;font-weight:600;font-size:.95rem;color:var(--ink);background:none;border:0;border-right:1px solid var(--ink);padding:11px 18px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;gap:8px;border-radius:0}
+.tab:last-child{border-right:0}
+.tab svg{width:16px;height:16px}
+.tab:hover{background:var(--rule2)}
+.tab.on{background:var(--ink);color:#fff}
+
+/* the bench: evidence + findings */
+.bench{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);border:1px solid var(--ink);background:var(--sheet);margin-bottom:64px}
+@media (max-width:960px){.bench{grid-template-columns:minmax(0,1fr)}}
+.panel{min-width:0}
+.panel{padding:22px 24px 24px}
+.panel+.panel{border-left:1px solid var(--ink)}
+@media (max-width:960px){.panel+.panel{border-left:0;border-top:1px solid var(--ink)}}
+@media (max-width:640px){.panel{padding:16px}.tabs{display:flex}.tab{flex:1;justify-content:center;padding:11px 8px}.hero h1{font-size:clamp(2.6rem,12vw,3.4rem)}}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.panel h2{margin:0;font-size:1.25rem;font-weight:750;font-stretch:108%;letter-spacing:-.01em}
+.sub{color:var(--graphite);font-size:.9rem;margin:2px 0 0;max-width:60ch}
+.tag{font-size:.78rem;font-stretch:var(--narrow);color:var(--graphite);white-space:nowrap}
+
+.stage{position:relative;overflow:hidden;background:var(--lightbox);aspect-ratio:16/11;display:grid;place-items:center;user-select:none;touch-action:none}
+.stage::before{content:"";position:absolute;inset:12px;pointer-events:none;z-index:3;
+  background:
+   linear-gradient(var(--c,rgba(255,255,255,.55)),var(--c,rgba(255,255,255,.55))) top left/18px 1.5px,
+   linear-gradient(var(--c,rgba(255,255,255,.55)),var(--c,rgba(255,255,255,.55))) top left/1.5px 18px,
+   linear-gradient(var(--c,rgba(255,255,255,.55)),var(--c,rgba(255,255,255,.55))) top right/18px 1.5px,
+   linear-gradient(var(--c,rgba(255,255,255,.55)),var(--c,rgba(255,255,255,.55))) top right/1.5px 18px,
+   linear-gradient(var(--c,rgba(255,255,255,.55)),var(--c,rgba(255,255,255,.55))) bottom left/18px 1.5px,
+   linear-gradient(var(--c,rgba(255,255,255,.55)),var(--c,rgba(255,255,255,.55))) bottom left/1.5px 18px,
+   linear-gradient(var(--c,rgba(255,255,255,.55)),var(--c,rgba(255,255,255,.55))) bottom right/18px 1.5px,
+   linear-gradient(var(--c,rgba(255,255,255,.55)),var(--c,rgba(255,255,255,.55))) bottom right/1.5px 18px;
+  background-repeat:no-repeat}
+.stage.drag{--c:var(--marker);outline:3px solid var(--marker);outline-offset:-3px}
+.empty{text-align:center;color:#c3c8d0;padding:24px;position:relative;z-index:2}
+.empty .ic{width:56px;height:56px;margin:0 auto 14px;border:1.5px solid #6c737e;border-radius:50%;display:grid;place-items:center;color:#e8ebef}
+.empty .ic svg{width:24px;height:24px}
+.empty b{color:#fff;font-weight:650;font-size:1.05rem}
+.empty small{display:block;font-size:.85rem;margin-top:2px}
 #media{position:absolute;inset:0;display:none}
 #media img,#media video{position:absolute;max-width:100%;max-height:100%;left:50%;top:50%;transform:translate(-50%,-50%)}
-#overlay{position:absolute;inset:0;pointer-events:none}
-.box{position:absolute;border:2px solid var(--a2);border-radius:12px;box-shadow:0 0 0 9999px rgba(3,5,12,.5),0 0 24px rgba(34,211,238,.45);cursor:move;display:none}
-.box::after{content:"";position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:50%;background:var(--a2);cursor:nwse-resize}
-.scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--a2),transparent);box-shadow:0 0 18px var(--a2);top:0;display:none}
-.scanning .scan{display:block;animation:sweep 1.1s ease-in-out infinite}
-@keyframes sweep{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
-.live-dot{position:absolute;left:12px;top:12px;font-size:.75rem;font-weight:800;background:rgba(244,63,94,.9);padding:3px 10px;border-radius:99px;display:none}
+#overlay{position:absolute;inset:0;pointer-events:none;z-index:2}
+.box{position:absolute;border:2px solid var(--marker);box-shadow:0 0 0 9999px rgba(10,12,16,.55);cursor:move;display:none;z-index:2}
+.box::after{content:"";position:absolute;right:-8px;bottom:-8px;width:16px;height:16px;background:var(--marker);border:2px solid var(--ink);cursor:nwse-resize}
+.scan{position:absolute;left:0;right:0;height:2px;background:var(--marker);box-shadow:0 0 12px 1px rgba(255,204,0,.8);top:0;display:none;z-index:4}
+.scanning .scan{display:block;animation:sweep 1.2s ease-in-out infinite}
+@keyframes sweep{0%{top:0}50%{top:calc(100% - 2px)}100%{top:0}}
+.live-dot{position:absolute;left:14px;top:14px;z-index:5;font-size:.78rem;font-weight:700;color:#fff;background:var(--fake);padding:4px 10px 4px 8px;border-radius:3px;display:none}
 .live-dot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:6px;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
+
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
-button{font:inherit;font-weight:700;border-radius:14px;padding:12px 16px;cursor:pointer;color:var(--ink);
-  background:var(--card2);border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;min-height:46px}
-button:hover{background:rgba(255,255,255,.11)}
-button.primary{background:linear-gradient(90deg,var(--a1),#5b8cff 55%,var(--a2));border:0;color:#fff;box-shadow:0 8px 30px rgba(124,92,255,.35)}
-button:disabled{opacity:.45;cursor:default}
-.grow{flex:1;justify-content:center}
-input[type=range]{flex:1;accent-color:var(--a2)}
-#status{font-size:.82rem;color:var(--muted);margin-top:10px;min-height:1.2em}
-.progress{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px;display:none}
-.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .2s}
-.samples-title{font-size:.8rem;color:var(--dim);margin-top:14px}
-.samples{display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:4px}
-.samples img,.samples .vs{width:56px;height:56px;border-radius:12px;object-fit:cover;cursor:pointer;border:2px solid transparent;opacity:.88;flex:0 0 auto}
-.samples .vs{display:grid;place-items:center;background:linear-gradient(135deg,rgba(124,92,255,.3),rgba(34,211,238,.22));font-size:.7rem;font-weight:800;text-align:center;color:var(--ink)}
-.samples img:hover,.samples .vs:hover{border-color:var(--a2);opacity:1}
-/* results */
-.placeholder{color:var(--muted);text-align:center;padding:46px 10px}
-.placeholder .big{font-size:2.4rem}
-.gauge{display:flex;align-items:center;gap:18px}
-.ring{--p:0;--c:var(--dim);width:128px;height:128px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
-  background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.07) 0)}
-.ring>div{width:100px;height:100px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;text-align:center}
-.ring b{font-size:1.6rem;display:block;line-height:1}
-.ring small{color:var(--muted);font-size:.68rem}
-.verdict{font-size:1.4rem;font-weight:800;margin:0;line-height:1.2}
-.vsub{color:var(--muted);font-size:.88rem;margin-top:4px}
-.engines{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.engine{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
-.engine .t{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-.engine b{font-size:1.02rem;display:block;line-height:1.3;min-height:2.6em}
-.engine .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
-.engine .bar div{height:100%;border-radius:6px}
-.engine .n{font-size:.78rem;color:var(--muted);margin-top:6px}
-.faces{display:grid;gap:10px;margin-top:14px}
-.face{display:grid;grid-template-columns:72px 72px 1fr;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px}
-.face canvas{width:72px;height:72px;border-radius:10px;display:block;background:#04060c}
-.face b{display:block}
-.face span{font-size:.8rem;color:var(--muted)}
-#timeline{display:none;margin-top:14px}
-#tl{width:100%;height:120px;display:block;border-radius:12px;background:rgba(255,255,255,.03)}
-.legend{display:flex;gap:14px;font-size:.75rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.note{border-radius:14px;padding:12px 14px;margin-top:14px;font-size:.88rem;background:var(--card2);border:1px solid var(--line)}
-.note.fake{background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.3)}
-.note.real{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.3)}
-.note.unsure{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3)}
+button{font:inherit;font-weight:600;font-size:.95rem;border-radius:4px;padding:11px 16px;cursor:pointer;color:var(--ink);
+  background:var(--sheet);border:1px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+button svg{width:17px;height:17px;flex:0 0 auto}
+button:hover{background:var(--rule2)}
+button.primary{background:var(--ink);color:#fff}
+button.primary:hover{background:#2a3038}
+button:disabled{opacity:.4;cursor:default}
+button.primary:disabled:hover{background:var(--ink)}
+.grow{flex:1}
+input[type=range]{flex:1;accent-color:var(--ink);height:28px}
+#status{font-size:.86rem;color:var(--graphite);margin-top:10px;min-height:1.3em}
+.progress{height:3px;background:var(--rule2);overflow:hidden;margin-top:10px;display:none}
+.progress div{height:100%;width:0;background:var(--ink);transition:width .2s}
+.samples-title{font-size:.86rem;color:var(--graphite);margin-top:18px;padding-top:14px;border-top:1px solid var(--rule2)}
+.samples{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding:2px 2px 4px}
+.samples img,.samples .vs{width:60px;height:60px;object-fit:cover;cursor:pointer;border:1px solid var(--rule);flex:0 0 auto;border-radius:2px}
+.samples .vs{display:grid;place-items:center;background:var(--lightbox);color:#fff;font-size:.78rem;font-weight:600;text-align:center;line-height:1.15}
+.samples .vs svg{width:16px;height:16px;display:block;margin:0 auto 3px}
+.samples img:hover,.samples .vs:hover{outline:3px solid var(--marker);outline-offset:-1px}
+
+/* findings */
+.placeholder{color:var(--graphite);padding:30px 0 10px}
+.placeholder ol{margin:12px 0 0;padding:0;list-style:none;counter-reset:s;border-top:1px solid var(--rule2)}
+.placeholder li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;padding:11px 0;border-bottom:1px solid var(--rule2);font-size:.93rem}
+.placeholder li::before{content:counter(s);font-weight:700;color:var(--ink)}
+.placeholder p{margin:0;color:var(--ink);font-weight:600}
+.score{display:flex;align-items:flex-end;gap:14px;margin-top:4px}
+#pct{font-size:clamp(4rem,9vw,6.4rem);font-weight:850;font-stretch:var(--wide);line-height:.82;letter-spacing:-.04em;display:block}
+.score small{font-size:.86rem;color:var(--graphite);padding-bottom:6px;font-stretch:var(--narrow)}
+.verdict{font-size:1.45rem;font-weight:750;font-stretch:108%;margin:16px 0 0;line-height:1.15}
+.vsub{color:var(--graphite);font-size:.92rem;margin-top:4px}
+.ring{--p:0;--c:var(--ink);position:relative;height:12px;margin:18px 0 0;background:
+  linear-gradient(90deg,rgba(20,128,74,.14) 0 30%,rgba(163,95,0,.12) 30% 70%,rgba(204,35,56,.12) 70%)}
+.ring::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*1%);background:var(--c)}
+.ring::after{content:"";position:absolute;inset:-4px 0;background:linear-gradient(var(--ink),var(--ink)) 30% 0/1px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 70% 0/1px 100% no-repeat}
+.scale{display:grid;grid-template-columns:30% 40% 30%;font-size:.76rem;color:var(--graphite);margin-top:6px;font-stretch:var(--narrow)}
+.scale span:nth-child(2){text-align:center}.scale span:last-child{text-align:right}
+.engines{display:grid;grid-template-columns:1fr 1fr;margin-top:22px;border-top:1px solid var(--ink)}
+.engine{padding:12px 14px 12px 0}
+.engine+.engine{padding:12px 0 12px 14px;border-left:1px solid var(--rule)}
+.engine .t{font-size:.84rem;color:var(--graphite)}
+.engine b{font-size:1.05rem;display:block;line-height:1.3;min-height:2.6em;font-weight:700}
+.engine .bar{height:4px;background:var(--rule2);overflow:hidden;margin-top:6px}
+.engine .bar div{height:100%}
+.engine .n{font-size:.8rem;color:var(--graphite);margin-top:6px}
+.faces{display:grid;gap:0;margin-top:10px;border-top:1px solid var(--rule)}
+.face{display:grid;grid-template-columns:68px 68px 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.face canvas{width:68px;height:68px;display:block;background:var(--lightbox)}
+.face b{display:block;font-weight:700}
+.face span{font-size:.82rem;color:var(--graphite)}
+#timeline{display:none;margin-top:16px}
+#tl{width:100%;height:120px;display:block;background:#f6f7f9;border:1px solid var(--rule2)}
+.legend{display:flex;gap:16px;font-size:.78rem;color:var(--graphite);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.note{padding:12px 14px;margin-top:16px;font-size:.9rem;background:#f6f7f9;border-left:4px solid var(--ink)}
+.note.fake{border-left-color:var(--fake);background:#fbeef0}
+.note.real{border-left-color:var(--real);background:#ebf6f0}
+.note.unsure{border-left-color:var(--unsure);background:#fbf3e6}
+
 /* lower sections */
-h3{font-size:1.35rem;margin:38px 0 14px;letter-spacing:-.3px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-@media (max-width:900px){.stats{grid-template-columns:1fr 1fr}}
-.stat b{font-size:1.9rem;display:block;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat span{color:var(--muted);font-size:.85rem}
-.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sec{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;padding:34px 0 40px;border-top:1px solid var(--ink)}
+@media (max-width:900px){.sec{grid-template-columns:minmax(0,1fr);gap:16px}}
+.sec h3{margin:0;font-size:1.7rem;font-weight:800;font-stretch:115%;line-height:1.05;letter-spacing:-.02em}
+.sec .aside{color:var(--graphite);font-size:.9rem;margin:10px 0 0;max-width:34ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid var(--rule)}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;border-left:0}}
+.stat{padding:2px 18px 6px;border-right:1px solid var(--rule)}
+@media (max-width:900px){.stat{border-right:0;border-bottom:1px solid var(--rule);padding:12px 0}}
+.stat b{display:block;font-size:clamp(1.9rem,3.2vw,2.6rem);font-weight:800;font-stretch:var(--wide);letter-spacing:-.03em;line-height:1}
+.stat .meter{height:4px;background:var(--rule2);margin:12px 0 10px}
+.stat .meter i{display:block;height:100%;background:var(--ink)}
+.stat span{color:var(--graphite);font-size:.88rem;display:block;line-height:1.4}
+.pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);counter-reset:k}
 @media (max-width:900px){.pipe{grid-template-columns:1fr}}
-.step{position:relative;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.step .k{font-size:.72rem;font-weight:800;color:var(--a2);letter-spacing:.8px}
-.step b{display:block;margin:4px 0}
-.step span{color:var(--muted);font-size:.84rem}
-.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pipe li{counter-increment:k;padding:0 18px 4px 0;position:relative}
+.pipe li::before{content:counter(k);display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--ink);border-radius:50%;font-weight:750;background:var(--paper);position:relative;z-index:1;margin-bottom:12px}
+.pipe li::after{content:"";position:absolute;left:34px;right:0;top:17px;height:1.5px;background:var(--ink)}
+.pipe li:last-child::after{display:none}
+@media (max-width:900px){.pipe li{padding:0 0 18px 50px}.pipe li::before{position:absolute;left:0;top:0;margin:0}.pipe li::after{left:17px;right:auto;top:34px;bottom:0;width:1.5px;height:auto}}
+.pipe b{display:block;font-size:1.02rem;margin-bottom:4px}
+.pipe span{color:var(--graphite);font-size:.9rem;display:block;line-height:1.45}
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px}
 @media (max-width:900px){.tips{grid-template-columns:1fr 1fr}}
-.tip{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.tip b{display:block;margin-bottom:2px}
-.tip span{color:var(--muted);font-size:.84rem}
-.limits{color:var(--muted);font-size:.9rem}
-footer{color:var(--dim);font-size:.8rem;text-align:center;padding:34px 0 44px}
-.spin{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:sp 1s linear infinite;display:inline-block;vertical-align:-2px}
+@media (max-width:520px){.tips{grid-template-columns:1fr}}
+.tip{padding:14px 0;border-top:1px solid var(--rule)}
+.tip b{display:block;margin-bottom:3px;font-weight:700}
+.tip span{color:var(--graphite);font-size:.9rem;line-height:1.45;display:block}
+.limits{margin:0;font-size:1.05rem;line-height:1.6;max-width:68ch;padding-left:18px;border-left:4px solid var(--marker)}
+footer{border-top:1px solid var(--ink);color:var(--graphite);font-size:.82rem;padding:20px 0 48px;display:grid;grid-template-columns:1fr 1.6fr;gap:30px}
+@media (max-width:900px){footer{grid-template-columns:1fr;gap:10px}}
+footer b{color:var(--ink);font-weight:700}
+footer p{margin:0;max-width:80ch}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--rule);border-top-color:var(--ink);animation:sp 1s linear infinite;display:inline-block;vertical-align:-2px;margin-right:4px}
 @keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="1"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M6.3 6.3a8 8 0 000 11.4M17.7 6.3a8 8 0 010 11.4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></symbol>
+  <symbol id="i-freeze" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+</svg>
 <div class="wrap">
-  <nav>
-    <div class="logo"><img src="icon.svg" alt="">DeepTrace</div>
-    <div class="chips"><span class="chip">🔒 100% on-device</span><span class="chip">🧠 4 neural networks</span><span class="chip">📸 Photo · 🎞️ Video · 🔴 Live</span></div>
-  </nav>
+  <header class="mast">
+    <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="#101418"/><path d="M7 11V7h4M21 7h4v4M25 21v4h-4M11 25H7v-4" stroke="#ffcc00" stroke-width="2.2" fill="none"/><circle cx="16" cy="16" r="4.2" fill="#ffcc00"/></svg>DeepTrace</a>
+    <p><b>Runs on your device.</b> Photos and videos are never uploaded.</p>
+  </header>
 
   <section class="hero">
-    <h1>Is it real, or <span class="grad">made by AI?</span></h1>
-    <p>DeepTrace finds every face in a photo, video or live camera feed and checks it for the hidden traces that AI image and video generators leave behind.</p>
-    <div class="tabs" role="tablist">
-      <button class="tab on" data-mode="photo">📸 Photo</button>
-      <button class="tab" data-mode="video">🎞️ Video</button>
-      <button class="tab" data-mode="live">🔴 Live camera</button>
+    <h1><span>Real, or</span><span><span class="q">generated?</span></span></h1>
+    <div>
+      <p class="lede">Four neural networks examine every face, and every frame of a video, for the traces that <b>AI image and video generators</b> leave behind.</p>
+      <div class="tabs" role="tablist" aria-label="What to check">
+        <button class="tab on" data-mode="photo" role="tab"><svg><use href="#i-photo"/></svg>Photo</button>
+        <button class="tab" data-mode="video" role="tab"><svg><use href="#i-video"/></svg>Video</button>
+        <button class="tab" data-mode="live" role="tab"><svg><use href="#i-live"/></svg>Live camera</button>
+      </div>
     </div>
   </section>
 
-  <section class="grid">
-    <div class="card">
-      <h2 id="inTitle">Add a photo</h2>
-      <p class="sub" id="inSub">Faces are found automatically. If none is found, drag the box onto the area to check.</p>
+  <section class="bench">
+    <div class="panel">
+      <div class="panel-head"><div><h2 id="inTitle">Add a photo</h2><p class="sub" id="inSub">Faces are found automatically. If none is found, drag the box onto the area to check.</p></div></div>
       <div class="stage" id="stage">
-        <div class="empty" id="empty"><div class="ic" id="emptyIc">🧑</div><div><b id="emptyTitle">Drop a photo here</b></div><div style="font-size:.85rem">or use the button below</div></div>
+        <div class="empty" id="empty"><div class="ic" id="emptyIc"><svg><use href="#i-photo"/></svg></div><b id="emptyTitle">Drop a photo here</b><small>or use the button below</small></div>
         <div id="media"></div>
         <canvas id="overlay"></canvas>
         <div class="box" id="box"></div>
         <div class="scan"></div>
-        <div class="live-dot" id="liveDot">LIVE</div>
+        <div class="live-dot" id="liveDot">Live</div>
       </div>
       <div class="row" id="ctlPhoto">
-        <button id="pickBtn">📁 Choose file</button>
-        <button id="goBtn" class="primary grow" disabled>✨ Analyse</button>
+        <button id="pickBtn"><svg><use href="#i-file"/></svg>Choose file</button>
+        <button id="goBtn" class="primary grow" disabled><svg><use href="#i-scan"/></svg>Analyse</button>
       </div>
       <div class="row" id="ctlVideo" style="display:none">
-        <input type="range" id="seek" min="0" max="1000" value="0">
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Video position">
       </div>
       <div class="row" id="ctlLive" style="display:none">
-        <button id="liveBtn" class="primary grow">🔴 Start live scan</button>
-        <button id="snapLiveBtn" disabled>📸 Freeze &amp; analyse</button>
+        <button id="liveBtn" class="primary grow"><svg><use href="#i-live"/></svg>Start live scan</button>
+        <button id="snapLiveBtn" disabled><svg><use href="#i-freeze"/></svg>Freeze and analyse</button>
       </div>
       <input type="file" id="file" hidden>
       <div class="progress" id="prog"><div></div></div>
-      <div id="status"></div>
-      <div class="samples-title" id="sampTitle">Try a sample (not labelled – guess first, then check):</div>
+      <div id="status" role="status"></div>
+      <div class="samples-title" id="sampTitle">Try a sample. They are not labelled, so guess first, then check.</div>
       <div class="samples" id="samples"></div>
     </div>
 
-    <div class="card" id="resultCard">
-      <h2>Result</h2>
-      <p class="sub">How likely the content is AI-generated.</p>
-      <div class="placeholder" id="placeholder"><div class="big">🔍</div>Your result will appear here.</div>
+    <div class="panel" id="resultCard">
+      <div class="panel-head"><h2>Findings</h2><span class="tag">Analysed on this device</span></div>
+      <div class="placeholder" id="placeholder">
+        <p>Add a photo or video to see the findings.</p>
+        <ol>
+          <li>Every face is found and cropped.</li>
+          <li>The face engine and the scene engine each give a score.</li>
+          <li>A heatmap shows which areas swayed the result.</li>
+        </ol>
+      </div>
       <div id="result" style="display:none">
-        <div class="gauge">
-          <div class="ring" id="ring"><div><b id="pct">0%</b><small>AI score</small></div></div>
-          <div><p class="verdict" id="verdict"></p><div class="vsub" id="vsub"></div></div>
-        </div>
+        <div class="score"><b id="pct">0%</b><small>chance it is AI-generated</small></div>
+        <div class="ring" id="ring" aria-hidden="true"></div>
+        <div class="scale"><span>Looks real</span><span>Not sure</span><span>Likely AI</span></div>
+        <p class="verdict" id="verdict"></p><div class="vsub" id="vsub"></div>
         <div class="engines">
           <div class="engine"><div class="t">Face engine</div><b id="eFace">–</b><div class="bar"><div id="eFaceBar"></div></div><div class="n" id="eFaceN"></div></div>
           <div class="engine"><div class="t">Scene engine</div><b id="eScene">–</b><div class="bar"><div id="eSceneBar"></div></div><div class="n" id="eSceneN"></div></div>
         </div>
         <div id="timeline">
           <canvas id="tl" width="900" height="240"></canvas>
-          <div class="legend"><span><i style="background:var(--a2)"></i>Scene engine per frame</span><span><i style="background:#fff"></i>Face engine (highest face)</span><span><i style="background:var(--fake)"></i>Flagged (70%+)</span></div>
+          <div class="legend"><span><i style="background:#59616d"></i>Scene engine, each frame</span><span><i style="background:#ffcc00;border:1px solid #101418"></i>Face engine, highest face</span><span><i style="background:var(--fake)"></i>Flagged at 70% or more</span></div>
         </div>
         <div class="faces" id="faces"></div>
         <div class="note" id="note"></div>
-        <div class="row"><button id="reportBtn">⬇️ Download report</button></div>
+        <div class="row"><button id="reportBtn"><svg><use href="#i-down"/></svg>Download report</button></div>
       </div>
     </div>
   </section>
 
-  <h3>The numbers behind DeepTrace</h3>
-  <div class="stats" id="stats"></div>
+  <section class="sec">
+    <div><h3>Tested on material it never saw</h3><p class="aside">Every figure comes from images and videos kept out of training.</p></div>
+    <div class="stats" id="stats"></div>
+  </section>
 
-  <h3>How it works</h3>
-  <div class="pipe">
-    <div class="step"><div class="k">STEP 1</div><b>Find faces</b><span>A tiny face-detection network finds every face in each frame.</span></div>
-    <div class="step"><div class="k">STEP 2</div><b>Face engine</b><span>Each face is checked by a MobileNet trained on real photos, real faces from videos, and faces made by StyleGAN and Stable Diffusion XL.</span></div>
-    <div class="step"><div class="k">STEP 3</div><b>Scene engine</b><span>For videos, two more MobileNets check whole frames and vote together. They learned from 8,000+ real, HD and AI videos from 12 generators, including Veo 3 and Sora 2.</span></div>
-    <div class="step"><div class="k">STEP 4</div><b>Explain</b><span>Small squares are hidden one at a time; the squares that change the answer most glow on the heatmap.</span></div>
-    <div class="step"><div class="k">STEP 5</div><b>Decide</b><span>Each engine's score is averaged over all frames. 70%+ is flagged, 30% or less looks real, anything between is "Not sure".</span></div>
-  </div>
+  <section class="sec">
+    <div><h3>How a check works</h3></div>
+    <ol class="pipe">
+      <li><b>Find faces</b><span>A small face-detection network finds every face in each frame.</span></li>
+      <li><b>Face engine</b><span>A MobileNet trained on real photos, faces from real videos, and StyleGAN and Stable Diffusion XL faces checks each one.</span></li>
+      <li><b>Scene engine</b><span>Two more MobileNets check whole frames and vote. They learned from 9,900 videos from 12 generators, including Veo 3 and Sora 2.</span></li>
+      <li><b>Explain</b><span>Small squares are hidden one at a time. The squares that change the answer most glow on the heatmap.</span></li>
+      <li><b>Decide</b><span>Scores are averaged over all frames. 70% or more is flagged, 30% or less looks real, and anything between is "Not sure".</span></li>
+    </ol>
+  </section>
 
-  <h3>Spot a fake yourself</h3>
-  <div class="tips">
-    <div class="tip"><b>👀 Eyes</b><span>Mismatched reflections, odd pupils, or no natural blinking.</span></div>
-    <div class="tip"><b>🦷 Mouth</b><span>Blurry or merged teeth; lips out of sync with the words.</span></div>
-    <div class="tip"><b>💇 Edges</b><span>Hair, ears or glasses melting into the background.</span></div>
-    <div class="tip"><b>🧴 Skin</b><span>Plastic-smooth skin or patches of strange texture.</span></div>
-    <div class="tip"><b>🌀 Motion</b><span>Objects that morph, extra fingers, or physics that feels wrong.</span></div>
-    <div class="tip"><b>🔤 Text</b><span>Signs and labels that turn into gibberish.</span></div>
-    <div class="tip"><b>💡 Light</b><span>Shadows and reflections that do not match the scene.</span></div>
-    <div class="tip"><b>📲 Source</b><span>Who posted it first? Check trusted news before you forward.</span></div>
-  </div>
+  <section class="sec">
+    <div><h3>Check it yourself</h3><p class="aside">What to look for before you trust or forward something.</p></div>
+    <div class="tips">
+      <div class="tip"><b>Eyes</b><span>Mismatched reflections, odd pupils, or no natural blinking.</span></div>
+      <div class="tip"><b>Mouth</b><span>Blurry or merged teeth; lips out of sync with the words.</span></div>
+      <div class="tip"><b>Edges</b><span>Hair, ears or glasses melting into the background.</span></div>
+      <div class="tip"><b>Skin</b><span>Plastic-smooth skin or patches of strange texture.</span></div>
+      <div class="tip"><b>Motion</b><span>Objects that morph, extra fingers, or physics that feels wrong.</span></div>
+      <div class="tip"><b>Text</b><span>Signs and labels that turn into gibberish.</span></div>
+      <div class="tip"><b>Light</b><span>Shadows and reflections that do not match the scene.</span></div>
+      <div class="tip"><b>Source</b><span>Who posted it first? Check trusted news before you forward it.</span></div>
+    </div>
+  </section>
 
-  <h3>Limits</h3>
-  <div class="card limits">No detector catches every fake. A brand-new AI generator, heavy filters, or very low quality can fool DeepTrace, and a real photo can occasionally be flagged. Treat every result as a warning sign, never as proof, and never use it to accuse anyone. Everything runs inside your browser: photos and videos are never uploaded.</div>
+  <section class="sec">
+    <div><h3>Limits</h3></div>
+    <p class="limits">No detector catches every fake. A brand-new AI generator, heavy filters or very low quality can fool DeepTrace, and a real photo can occasionally be flagged. Treat every result as a warning sign, never as proof, and never use it to accuse anyone.</p>
+  </section>
 
-  <footer>DeepTrace · Made by Team ____ · Class 12 · CBSE Artificial Intelligence (843) project<br>
-    Training data: 140k Real and Fake Faces (FFHQ + StyleGAN), BitMind FFHQ Stable Diffusion XL faces, GenVideo-50k (MIT), OpenVid-1M (CC BY 4.0), and Veo 3 and Sora 2 collections by 34data. Face detection: face-api by Vladimir Mandic (MIT).</footer>
+  <footer>
+    <p><b>DeepTrace</b><br>Made by Team ____ for the CBSE Class 12 Artificial Intelligence (843) project.</p>
+    <p>Training data: 140k Real and Fake Faces (FFHQ and StyleGAN), BitMind FFHQ Stable Diffusion XL faces, GenVideo-50k (MIT), OpenVid-1M (CC BY 4.0), and the Veo 3 and Sora 2 collections by 34data. Face detection: face-api by Vladimir Mandic (MIT). Typeface: Archivo by Omnibus-Type (OFL).</p>
+  </footer>
 </div>
 
 <canvas id="frame" hidden></canvas>
@@ -266,7 +359,8 @@ async function findFaces(frame, quick){    // faces that fill the whole picture 
 /* ============ helpers ============ */
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const tone = p => p >= HI ? "fake" : p <= LO ? "real" : "unsure";
-const colorOf = p => ({ fake: "#f43f5e", real: "#22c55e", unsure: "#f59e0b" })[tone(p)];
+const colorOf = p => ({ fake: "#cc2338", real: "#14804a", unsure: "#a35f00" })[tone(p)];
+const glowOf = p => ({ fake: "#ff4d63", real: "#2fd27a", unsure: "#ffb02e" })[tone(p)];
 const word = p => ({ fake: "Likely AI-generated", real: "Likely real", unsure: "Not sure" })[tone(p)];
 function mediaEl(){ return $("media").firstElementChild; }
 function natSize(el){ return { w: el.naturalWidth || el.videoWidth, h: el.naturalHeight || el.videoHeight }; }
@@ -328,11 +422,11 @@ function drawBoxes(faces){                 // faces: [{box, p}] in natural pixel
   const d = sizeOverlay(), g = $("overlay").getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, 9999, 9999);
   if (!faces || !src) return; const m = mediaRect(), { w } = natSize(mediaEl()), k = m.w / w;
   faces.forEach((f, i) => {
-    const x = m.x + f.box.x * k, y = m.y + f.box.y * k, bw = f.box.width * k, bh = f.box.height * k, c = f.p == null ? "#22d3ee" : colorOf(f.p);
-    g.strokeStyle = c; g.lineWidth = 2.5; g.shadowColor = c; g.shadowBlur = 14; g.beginPath(); g.roundRect(x, y, bw, bh, 10); g.stroke(); g.shadowBlur = 0;
+    const x = m.x + f.box.x * k, y = m.y + f.box.y * k, bw = f.box.width * k, bh = f.box.height * k, c = f.p == null ? "#ffcc00" : glowOf(f.p);
+    g.strokeStyle = c; g.lineWidth = 2.5; g.beginPath(); g.rect(x, y, bw, bh); g.stroke();
     const label = f.p == null ? `Face ${i + 1}` : `Face ${i + 1} · ${word(f.p)} ${Math.round(f.p * 100)}%`;
-    g.font = "700 12px system-ui"; const tw = g.measureText(label).width + 14, ly = y > 24 ? y - 24 : y + bh + 4;
-    g.fillStyle = c; g.beginPath(); g.roundRect(x, ly, tw, 20, 6); g.fill(); g.fillStyle = "#06080f"; g.fillText(label, x + 7, ly + 14);
+    g.font = "600 12px Archivo, system-ui"; const tw = g.measureText(label).width + 14, ly = y > 24 ? y - 24 : y + bh + 4;
+    g.fillStyle = c; g.fillRect(x, ly, tw, 20); g.fillStyle = "#101418"; g.fillText(label, x + 7, ly + 14);
   });
 }
 function placeBox(){ const m = mediaRect(), side = box.s * Math.min(m.w, m.h);
@@ -348,17 +442,17 @@ window.addEventListener("resize", () => { if (src && last && last.faces) drawBox
 
 /* ============ modes ============ */
 const MODES = {
-  photo: { title: "Add a photo", sub: "Faces are found automatically. If none is found, drag the box onto the area to check.", accept: "image/*", ic: "🧑", empty: "Drop a photo here" },
-  video: { title: "Add a video", sub: "DeepTrace checks 16 frames across the video with both engines: every face, and the whole scene.", accept: "video/*", ic: "🎞️", empty: "Drop a video here" },
-  live:  { title: "Live camera", sub: "Point the camera at a face or a screen. Faces are checked several times a second.", accept: "", ic: "🔴", empty: "Start the live scan" }
+  photo: { title: "Add a photo", sub: "Faces are found automatically. If none is found, drag the box onto the area to check.", accept: "image/*", ic: "photo", empty: "Drop a photo here" },
+  video: { title: "Add a video", sub: "DeepTrace checks 16 frames across the video with both engines: every face, and the whole scene.", accept: "video/*", ic: "video", empty: "Drop a video here" },
+  live:  { title: "Live camera", sub: "Point the camera at a face or a screen. Faces are checked several times a second.", accept: "", ic: "live", empty: "Start the live scan" }
 };
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => setMode(t.dataset.mode));
 function setMode(m){
   stopLive(); mode = m; document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.mode === m));
   const M = MODES[m]; $("inTitle").textContent = M.title; $("inSub").textContent = M.sub; $("file").accept = M.accept;
-  $("emptyIc").textContent = M.ic; $("emptyTitle").textContent = M.empty;
+  $("emptyIc").innerHTML = `<svg><use href="#i-${M.ic}"/></svg>`; $("emptyTitle").textContent = M.empty;
   $("ctlPhoto").style.display = m === "live" ? "none" : "flex"; $("ctlVideo").style.display = "none"; $("ctlLive").style.display = m === "live" ? "flex" : "none";
-  $("goBtn").textContent = m === "video" ? "🎞️ Scan video" : "✨ Analyse";
+  $("goBtn").innerHTML = m === "video" ? '<svg><use href="#i-scan"/></svg>Scan video' : '<svg><use href="#i-scan"/></svg>Analyse';
   clearMedia(); renderSamples();
 }
 function clearMedia(){ $("media").innerHTML = ""; $("media").style.display = "none"; $("empty").style.display = "block"; $("stage").classList.remove("has");
@@ -453,15 +547,15 @@ async function analyseVideo(){
 }
 function drawTimeline(scene, faceTop, N, worst){
   const c = $("tl"), g = c.getContext("2d"), W = c.width, H = c.height, pad = 26, left = 56, bw = (W - left - pad) / N;
-  g.clearRect(0, 0, W, H); g.strokeStyle = "rgba(255,255,255,.12)"; g.setLineDash([6, 6]);
+  g.clearRect(0, 0, W, H); g.strokeStyle = "rgba(16,20,24,.35)"; g.setLineDash([6, 6]);
   const yOf = p => H - pad - p * (H - 2 * pad); g.beginPath(); g.moveTo(left, yOf(HI)); g.lineTo(W - pad, yOf(HI)); g.stroke(); g.setLineDash([]);
-  g.fillStyle = "rgba(255,255,255,.55)"; g.font = "600 18px system-ui"; g.fillText("70%", 4, yOf(HI) + 6);
-  scene.forEach((p, i) => { g.fillStyle = p >= HI ? "#f43f5e" : "#22d3ee"; g.globalAlpha = i === worst ? 1 : .8;
-    g.beginPath(); g.roundRect(left + i * bw + 4, yOf(p), bw - 8, Math.max(3, H - pad - yOf(p)), 5); g.fill(); });
+  g.fillStyle = "#59616d"; g.font = "600 18px Archivo, system-ui"; g.fillText("70%", 4, yOf(HI) + 6);
+  scene.forEach((p, i) => { g.fillStyle = p >= HI ? "#cc2338" : "#59616d"; g.globalAlpha = i === worst ? 1 : .85;
+    g.fillRect(left + i * bw + 4, yOf(p), bw - 8, Math.max(3, H - pad - yOf(p))); });
   g.globalAlpha = 1;
-  faceTop.forEach((p, i) => { if (p == null) return; g.fillStyle = p >= HI ? "#f43f5e" : "#fff"; g.strokeStyle = "#06080f"; g.lineWidth = 3;
+  faceTop.forEach((p, i) => { if (p == null) return; g.fillStyle = p >= HI ? "#cc2338" : "#ffcc00"; g.strokeStyle = "#101418"; g.lineWidth = 3;
     g.beginPath(); g.arc(left + i * bw + bw / 2, yOf(p), 7, 0, 7); g.stroke(); g.fill(); });
-  if (worst != null){ g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(left + worst * bw + 1, pad - 6, bw - 2, H - 2 * pad + 6); }
+  if (worst != null){ g.strokeStyle = "#101418"; g.lineWidth = 2; g.strokeRect(left + worst * bw + 1, pad - 6, bw - 2, H - 2 * pad + 6); }
 }
 
 /* ============ show results ============ */
@@ -512,9 +606,9 @@ async function startLive(){
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } } }); }
   catch (e){ $("status").textContent = "Camera not available. Allow camera access, or use Photo or Video mode."; return; }
   const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = stream; setMedia(v); await v.play();
-  live = true; $("liveDot").style.display = "block"; $("liveBtn").textContent = "⏹ Stop live scan"; $("snapLiveBtn").disabled = false; loop();
+  live = true; $("liveDot").style.display = "block"; $("liveBtn").innerHTML = '<svg><use href="#i-stop"/></svg>Stop live scan'; $("snapLiveBtn").disabled = false; loop();
 }
-function stopLive(){ live = false; $("liveDot").style.display = "none"; $("liveBtn").textContent = "🔴 Start live scan"; $("snapLiveBtn").disabled = true;
+function stopLive(){ live = false; $("liveDot").style.display = "none"; $("liveBtn").innerHTML = '<svg><use href="#i-live"/></svg>Start live scan'; $("snapLiveBtn").disabled = true;
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; } smooth = []; }
 async function loop(){
   while (live){
@@ -537,19 +631,22 @@ $("snapLiveBtn").onclick = async () => { const im = new Image(); im.src = grabFr
 /* ============ report card ============ */
 $("reportBtn").onclick = () => {
   if (!last) return; const W = 1200, H = 675, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#0c1120"); bg.addColorStop(1, "#06080f"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#eceef1"; g.fillRect(0, 0, W, H); g.fillStyle = "#191d23"; g.fillRect(50, 70, 560, 560);
   const f = last.frame, s = Math.min(560 / f.width, 560 / f.height), fw = f.width * s, fh = f.height * s, fx = 50 + (560 - fw) / 2, fy = 70 + (560 - fh) / 2;
   g.drawImage(f, fx, fy, fw, fh);
-  (last.faces || []).forEach(fc => { if (fc.p == null) return; g.strokeStyle = colorOf(fc.p); g.lineWidth = 4; g.strokeRect(fx + fc.box.x * s, fy + fc.box.y * s, fc.box.width * s, fc.box.height * s); });
+  (last.faces || []).forEach(fc => { if (fc.p == null) return; g.strokeStyle = glowOf(fc.p); g.lineWidth = 4; g.strokeRect(fx + fc.box.x * s, fy + fc.box.y * s, fc.box.width * s, fc.box.height * s); });
   const p = last.score, col = colorOf(p);
-  g.fillStyle = "#9aa3bd"; g.font = "700 22px system-ui"; g.fillText("DEEPTRACE REPORT", 660, 110);
-  g.fillStyle = col; g.font = "800 50px system-ui"; g.fillText(`${Math.round(p * 100)}% AI score`, 660, 180);
-  g.font = "800 34px system-ui"; g.fillText($("verdict").textContent, 660, 230);
-  g.fillStyle = "#eef1fb"; g.font = "500 22px system-ui";
+  g.fillStyle = "#101418"; g.fillRect(50, 40, 1100, 2); g.font = "800 24px Archivo, system-ui"; g.fillText("DeepTrace report", 660, 110);
+  g.fillStyle = "#ffcc00"; g.fillRect(660, 124, 120, 6);
+  g.fillStyle = col; g.font = "850 96px Archivo, system-ui"; g.fillText(`${Math.round(p * 100)}%`, 655, 230);
+  g.fillStyle = "#59616d"; g.font = "500 20px Archivo, system-ui"; g.fillText("chance it is AI-generated", 660, 262);
+  g.fillStyle = col; g.font = "750 34px Archivo, system-ui"; g.fillText($("verdict").textContent, 660, 312);
+  g.fillStyle = "#101418"; g.font = "500 21px Archivo, system-ui";
   const lines = [`Checked: ${last.kind === "video" ? "video, 16 frames" : "photo"}`, `Face engine: ${$("eFace").textContent}`, `Scene engine: ${$("eScene").textContent}`, `Date: ${new Date().toLocaleString("en-GB")}`];
-  lines.forEach((l, i) => g.fillText(l, 660, 300 + i * 40));
-  g.fillStyle = "#69718c"; g.font = "500 18px system-ui";
-  ["Analysed on-device by DeepTrace.", "Nothing was uploaded.", "A warning sign, not proof.", "Never use it to accuse anyone."].forEach((l, i) => g.fillText(l, 660, 500 + i * 28));
+  lines.forEach((l, i) => { g.fillText(l, 660, 372 + i * 38); g.fillStyle = "#cfd4db"; g.fillRect(660, 384 + i * 38, 490, 1); g.fillStyle = "#101418"; });
+  g.fillStyle = "#59616d"; g.font = "500 18px Archivo, system-ui";
+  ["Analysed on-device by DeepTrace. Nothing was uploaded.", "A warning sign, not proof. Never use it to accuse anyone."].forEach((l, i) => g.fillText(l, 660, 572 + i * 28));
+  g.fillStyle = "#101418"; g.fillRect(50, 650, 1100, 2);
   const a = document.createElement("a"); a.download = "DeepTrace-report.png"; a.href = c.toDataURL("image/png"); a.click();
 };
 
@@ -560,14 +657,14 @@ function renderSamples(){
   const list = SAMPLES[mode === "video" ? "video" : "photo"] || [];
   $("sampTitle").style.display = mode === "live" || !list.length ? "none" : "block";
   $("samples").innerHTML = mode === "live" ? "" : list.map((s, i) => mode === "video"
-    ? `<div class="vs" data-i="${i}">VIDEO<br>${i + 1}</div>` : `<img src="samples/${s.file}" data-i="${i}" alt="Sample ${i + 1}">`).join("");
-  $("samples").querySelectorAll("[data-i]").forEach(el => el.onclick = () => { const s = list[+el.dataset.i];
-    mode === "video" ? loadVideoURL("samples/" + s.file) : loadPhoto("samples/" + s.file); });
+    ? `<div class="vs" data-i="${i}" role="button" tabindex="0"><span><svg><use href="#i-video"/></svg>Video ${i + 1}</span></div>` : `<img src="samples/${s.file}" data-i="${i}" alt="Sample ${i + 1}">`).join("");
+  $("samples").querySelectorAll("[data-i]").forEach(el => { el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); } }; el.onclick = () => { const s = list[+el.dataset.i];
+    mode === "video" ? loadVideoURL("samples/" + s.file) : loadPhoto("samples/" + s.file); }; });
 }
 fetch("model/metrics.json").then(r => r.json()).then(m => {
   $("stats").innerHTML = [[m.face_acc + "%", "of 2,000 unseen faces judged correctly"], [m.scene_acc + "%", "of unseen video frames judged correctly"],
     [m.veo + "%", "of unseen Veo 3 videos flagged"], [m.sora + "%", "of unseen Sora 2 videos flagged"]]
-    .map(([b, s]) => `<div class="card stat"><b>${b}</b><span>${s}</span></div>`).join("");
+    .map(([b, s]) => `<div class="stat"><b>${b}</b><div class="meter"><i style="width:${parseFloat(b)}%"></i></div><span>${s}</span></div>`).join("");
 }).catch(() => {});
 renderSamples();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
