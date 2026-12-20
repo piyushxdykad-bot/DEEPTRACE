@@ -131,7 +131,7 @@ footer{color:var(--dim);font-size:.8rem;text-align:center;padding:34px 0 44px}
 <div class="wrap">
   <nav>
     <div class="logo"><img src="icon.svg" alt="">DeepTrace</div>
-    <div class="chips"><span class="chip">🔒 100% on-device</span><span class="chip">🧠 2 AI engines</span><span class="chip">📸 Photo · 🎞️ Video · 🔴 Live</span></div>
+    <div class="chips"><span class="chip">🔒 100% on-device</span><span class="chip">🧠 4 neural networks</span><span class="chip">📸 Photo · 🎞️ Video · 🔴 Live</span></div>
   </nav>
 
   <section class="hero">
@@ -205,7 +205,7 @@ footer{color:var(--dim);font-size:.8rem;text-align:center;padding:34px 0 44px}
   <div class="pipe">
     <div class="step"><div class="k">STEP 1</div><b>Find faces</b><span>A tiny face-detection network finds every face in each frame.</span></div>
     <div class="step"><div class="k">STEP 2</div><b>Face engine</b><span>Each face is checked by a MobileNet trained on real photos, real faces from videos, and faces made by StyleGAN and Stable Diffusion XL.</span></div>
-    <div class="step"><div class="k">STEP 3</div><b>Scene engine</b><span>For videos, a second MobileNet checks whole frames, trained on real and HD videos and on videos from 12 AI generators, including Veo 3 and Sora 2.</span></div>
+    <div class="step"><div class="k">STEP 3</div><b>Scene engine</b><span>For videos, two more MobileNets check whole frames and vote together. They learned from 8,000+ real, HD and AI videos from 12 generators, including Veo 3 and Sora 2.</span></div>
     <div class="step"><div class="k">STEP 4</div><b>Explain</b><span>Small squares are hidden one at a time; the squares that change the answer most glow on the heatmap.</span></div>
     <div class="step"><div class="k">STEP 5</div><b>Decide</b><span>Each engine's score is averaged over all frames. 70%+ is flagged, 30% or less looks real, anything between is "Not sure".</span></div>
   </div>
@@ -237,7 +237,7 @@ const tf = faceapi.tf;
 const IN = 160, HI = .70, LO = .30, VIDEO_FRAMES = 16, MIN_FACE = 48;   // faces smaller than 48 px are too small to judge
 const FACE_SIDE = 1.28, FACE_SHIFT = .237;        // how much wider than the detected face box the crop is (matches training framing)
 const $ = id => document.getElementById(id);
-let faceModel, sceneModel, mode = "photo", src = null, stream = null, live = false, last = null;
+let faceModel, sceneModel, sceneModel2, mode = "photo", src = null, stream = null, live = false, last = null;
 let box = { x: .2, y: .1, s: .6 }, manual = false;
 
 /* ============ models ============ */
@@ -247,7 +247,8 @@ async function loadAll(){
   await faceapi.nets.tinyFaceDetector.loadFromUri("model/detector");
   faceModel = await tf.loadGraphModel("model/face/model.json");
   sceneModel = await tf.loadGraphModel("model/scene/model.json");
-  tf.tidy(() => { faceModel.predict(tf.zeros([1, IN, IN, 3])).dataSync(); sceneModel.predict(tf.zeros([1, IN, IN, 3])).dataSync(); });
+  sceneModel2 = await tf.loadGraphModel("model/scene2/model.json");     // second scene engine: the two vote together
+  tf.tidy(() => { [faceModel, sceneModel, sceneModel2].forEach(m => m.predict(tf.zeros([1, IN, IN, 3])).dataSync()); });
   $("status").textContent = "AI engines ready.";
 }
 const ready = loadAll().catch(e => $("status").textContent = "Could not load the AI engines: " + e.message);
@@ -280,7 +281,14 @@ function faceCrop(frame, b){              // square crop around a detected face,
   g.drawImage(frame, cx - side / 2, cy - side / 2, side, side, 0, 0, IN, IN); return c;
 }
 function predict(model, canvases){
-  return tf.tidy(() => Array.from(model.predict(tf.stack(canvases.map(c => tf.browser.fromPixels(c).toFloat()))).slice([0, 1], [-1, 1]).dataSync()));
+  // The face engine looks at each face twice, normal and mirrored, and averages the two scores (fewer random mistakes).
+  return tf.tidy(() => {
+    const x = tf.stack(canvases.map(c => tf.browser.fromPixels(c).toFloat()));
+    let p = model.predict(x).slice([0, 1], [-1, 1]);
+    if (model === faceModel) p = p.add(model.predict(tf.reverse(x, 2)).slice([0, 1], [-1, 1])).div(2);
+    if (model === sceneModel) p = p.add(sceneModel2.predict(x).slice([0, 1], [-1, 1])).div(2);   // ensemble of scene engines v3 and v5
+    return Array.from(p.dataSync());
+  });
 }
 function sceneScore(frame){               // scene engine: 5 crops of the centre square, averaged
   const s = Math.min(frame.width, frame.height), sq = document.createElement("canvas"); sq.width = sq.height = 224;

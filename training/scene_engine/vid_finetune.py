@@ -20,14 +20,16 @@ def halves(vs): vs = sorted(vs, key=lambda v: v["stem"]); random.shuffle(vs); h 
 hd_tr, hd_te = halves(videos("openvid")); veo_tr, veo_te = halves(videos("veo3")); sora_tr, sora_te = halves(videos("sora2"))
 split = json.load(open(f"{OUT}/split.json"))
 gen_te = videos("s2", set(split["test"])); gen_val = videos("s2", set(split["val"]))
-train_v = videos("s0") + videos("s1") + hd_tr + veo_tr + sora_tr + (videos("openvid2") if NAME == "v3" else [])
+EXTRA = {"v3": ["openvid2"], "v4": ["openvid2", "s3", "s4", "s5", "openvid3"], "v5": ["openvid2", "s3", "s4", "s5", "openvid3"]}.get(NAME, [])
+REP = 5 if NAME == "v5" else 1          # v5: each Veo 3 / Sora 2 training video counts 5 times, to balance the 1,946 real HD videos
+train_v = videos("s0") + videos("s1") + hd_tr + veo_tr * REP + sora_tr * REP + sum((videos(x) for x in EXTRA), [])
 json.dump({k: [v["stem"] for v in vs] for k, vs in {"hd_test": hd_te, "veo_test": veo_te, "sora_test": sora_te}.items()}, open(f"{OUT}/split_v2.json", "w"))
 fr = lambda vs: [(f, v["y"]) for v in vs for f in v["frames"]]
 train, val = fr(train_v), fr(gen_val + hd_te[:40])
 random.shuffle(train)
 n1 = sum(y for _, y in train); n0 = len(train) - n1
 CW = tf.constant([len(train) / (2 * n0), len(train) / (2 * n1)], tf.float32)
-counts = {"train_videos": len(train_v), "added_real_hd": len(hd_tr) + (len(videos("openvid2")) if NAME == "v3" else 0), "added_veo3": len(veo_tr), "added_sora2": len(sora_tr),
+counts = {"train_videos": len(train_v), "added_real_hd": len(hd_tr) + sum(len(videos(x)) for x in EXTRA if x.startswith("openvid")), "extra_sets": EXTRA, "added_veo3": len(veo_tr), "added_sora2": len(sora_tr),
           "train_frames": len(train), "held_out_real_hd": len(hd_te), "held_out_veo3": len(veo_te), "held_out_sora2": len(sora_te)}
 print(counts, flush=True)
 

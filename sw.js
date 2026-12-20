@@ -1,5 +1,5 @@
 // Offline support: keeps the app, both AI engines and the face detector on the device after the first visit.
-const CACHE = "deeptrace-v1";
+const CACHE = "deeptrace-v2";
 const CORE = [
  "./",
  "index.html",
@@ -15,7 +15,10 @@ const CORE = [
  "model/face/group1-shard2of2.bin",
  "model/scene/model.json",
  "model/scene/group1-shard1of2.bin",
- "model/scene/group1-shard2of2.bin"
+ "model/scene/group1-shard2of2.bin",
+ "model/scene2/model.json",
+ "model/scene2/group1-shard1of2.bin",
+ "model/scene2/group1-shard2of2.bin"
 ];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));

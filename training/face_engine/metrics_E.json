@@ -1,0 +1,70 @@
+{
+ "modelD": {
+  "test_real": {
+   "n": 1000,
+   "correct": 80.1,
+   "flag70": 12.2
+  },
+  "test_stylegan": {
+   "n": 1000,
+   "correct": 97.2,
+   "flag70": 93.4
+  },
+  "x_real": {
+   "n": 1000,
+   "correct": 82.6,
+   "flag70": 11.4
+  },
+  "x_sdxl": {
+   "n": 1000,
+   "correct": 98.7,
+   "flag70": 96.6
+  },
+  "video_val_real": {
+   "n": 56,
+   "correct": 89.3,
+   "flag70": 3.6
+  },
+  "video_val_fake": {
+   "n": 30,
+   "correct": 46.7,
+   "flag70": 26.7
+  },
+  "blurry_test_acc": 84.8,
+  "test_accuracy": 88.7
+ },
+ "modelE": {
+  "test_real": {
+   "n": 1000,
+   "correct": 88.5,
+   "flag70": 6.4
+  },
+  "test_stylegan": {
+   "n": 1000,
+   "correct": 94.6,
+   "flag70": 90.2
+  },
+  "x_real": {
+   "n": 1000,
+   "correct": 87.5,
+   "flag70": 7.7
+  },
+  "x_sdxl": {
+   "n": 1000,
+   "correct": 99.4,
+   "flag70": 98.9
+  },
+  "video_val_real": {
+   "n": 56,
+   "correct": 91.1,
+   "flag70": 5.4
+  },
+  "video_val_fake": {
+   "n": 30,
+   "correct": 66.7,
+   "flag70": 53.3
+  },
+  "blurry_test_acc": 83.5,
+  "test_accuracy": 91.5
+ }
+}
